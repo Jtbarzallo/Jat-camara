@@ -29,6 +29,11 @@
 - [x] Guarda copia JAT_CARICATURA_ (la original no se toca); filtro "🎨 Caricaturas" en Fotos.
 - [x] Visor con botones en dos filas (Mejorar · Caricatura / Enviar · Borrar).
 
+## Hechas (v1.3 — 2026-12-04)
+- [x] Escaneo con brillo: nuevo método de Blanco y negro y Alto contraste que decide con el contraste de cada zona (letras gris clarito por el reflejo vuelven a salir negras). Probado en PC con brillo simulado.
+- [x] Escaneos a más resolución: 3200 px (antes 2400), JPEG 95 %; si falta memoria baja a 2400.
+- [x] Aviso "⚠️ Hay brillo en la página N" con consejos y botón "Escanear otra vez".
+
 ## Pendientes / ideas
 - [ ] Probar en el Redmi Note 11 real: velocidad de ráfaga y calidad del modo noche.
 - [ ] Opción "calidad máxima" para foto normal (hoy usa el modo rápido para que la ráfaga vuele).
@@ -37,6 +42,7 @@
 - [ ] Hacer GIF o vídeo cortito con las fotos de una ráfaga.
 - [ ] Escaneo: convertir letra a texto (OCR) para copiar o leer en voz alta.
 - [ ] Probar en el celular real el escáner y los modos de alto contraste.
+- [ ] Escaneo sin reflejos con varias fotos combinadas (como Google PhotoScan): cámara de escaneo propia; solo si el aviso de brillo sale seguido.
 - [ ] Probar en el celular real la velocidad de la caricatura con IA (en PC tarda ~0,3 s por pedazo; una foto usa ~6 pedazos).
 - [ ] Caricatura exagerada (cabeza grande): necesitaría servicio pagado en internet; no hecho.
 - Descartado (dic 2026): caricatura estilo dibujo animado con Gemini (pago ~$0,039 por foto). Jorge decidió no usarlo.

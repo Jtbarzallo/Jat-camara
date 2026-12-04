@@ -140,19 +140,28 @@ class EscanerActivity : Pantalla() {
             val pdf = if (formato != 1) Escaneo.Pdf() else null
             var imagenes = 0
             var fallas = 0
+            val conBrillo = ArrayList<Int>()
             for ((i, u) in paginas.withIndex()) {
+                // Primero a alta resolución (3200 px); si no alcanza la memoria, a 2400
+                var hecha: Escaneo.Pagina? = null
+                for (lado in intArrayOf(3200, 2400)) {
+                    try {
+                        val original = Fotos.cargar(this, u, lado) ?: break
+                        val pg = Escaneo.procesar(original, modo)
+                        if (pg.imagen !== original) original.recycle()
+                        hecha = pg; break
+                    } catch (_: OutOfMemoryError) { System.gc() } catch (_: Exception) { break }
+                }
+                if (hecha == null) { fallas++; continue }
+                if (hecha.brillo) conBrillo.add(i + 1)
                 try {
-                    val original = Fotos.cargar(this, u, 2400)
-                    if (original == null) { fallas++; continue }
-                    val listo = Escaneo.procesar(original, modo)
-                    if (listo !== original) original.recycle()
                     if (formato != 0) {
                         val nombre = if (paginas.size > 1) String.format(Locale.US, "JAT_ESCANEO_%s_p%02d", hora, i + 1) else "JAT_ESCANEO_$hora"
-                        if (Fotos.guardarBitmap(this, listo, nombre, 92, Fotos.CARPETA_ESCANEOS) != null) imagenes++
+                        if (Fotos.guardarBitmap(this, hecha.imagen, nombre, 95, Fotos.CARPETA_ESCANEOS) != null) imagenes++
                     }
-                    pdf?.agregar(listo)
-                    listo.recycle()
+                    pdf?.agregar(hecha.imagen)
                 } catch (_: OutOfMemoryError) { fallas++ } catch (_: Exception) { fallas++ }
+                hecha.imagen.recycle()
                 runOnUiThread { estado.text = "Preparando ${i + 1} / ${paginas.size}…" }
             }
             val pdfUri = pdf?.guardar(this, "JAT_ESCANEO_$hora")
@@ -163,9 +172,26 @@ class EscanerActivity : Pantalla() {
                 if (imagenes > 0) partes.add("$imagenes imagen(es)")
                 estado.text = if (partes.isEmpty()) "No se pudo guardar el escaneo" else "Guardado ✓ " + partes.joinToString(" y ")
                 recargar()
-                if (pdfUri != null) startActivity(Intent(this, PdfActivity::class.java).setData(pdfUri))
+                if (conBrillo.isNotEmpty()) avisarBrillo(conBrillo, pdfUri)
+                else if (pdfUri != null) startActivity(Intent(this, PdfActivity::class.java).setData(pdfUri))
             }
         }
+    }
+
+    /** Aviso cuando una página tiene una zona quemada por el brillo (ahí no se pueden recuperar letras). */
+    private fun avisarBrillo(paginas: List<Int>, pdfUri: Uri?) {
+        val cuales = if (paginas.size == 1) "la página ${paginas[0]}" else "las páginas " + paginas.joinToString(", ")
+        val d = AlertDialog.Builder(this)
+            .setTitle("⚠️ Hay brillo en $cuales")
+            .setMessage("Una parte de la hoja salió blanca por un reflejo y ahí se pueden perder letras.\n\n" +
+                "Para que salga mejor:\n" +
+                "• Apaga el flash.\n" +
+                "• Pon la luz a un costado de la hoja, no encima.\n" +
+                "• Si ves el reflejo de la lámpara en la pantalla, inclina un poco el celular o mueve la hoja.")
+            .setPositiveButton("Escanear otra vez") { _, _ -> escanear() }
+        if (pdfUri != null) d.setNegativeButton("Ver como quedó") { _, _ -> startActivity(Intent(this, PdfActivity::class.java).setData(pdfUri)) }
+        else d.setNegativeButton("Está bien", null)
+        d.show()
     }
 
     // ------------------------------------------------------------ lista

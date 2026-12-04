@@ -23,3 +23,12 @@
 
 ## 2026-12-04
 - Jorge vio el estilo de caricatura animada (FrameArto). Se le explicó que requiere IA generativa por internet (Gemini, ~$0,039 por imagen, plan pagado). Decidió no usarlo; no se integra.
+
+## 2026-12-04 · v1.3 — Escaneo más nítido con brillo
+- Jorge probó escanear un papel y en los bordes, por el brillo, se perdía la nitidez de las letras. Pidió investigar a fondo.
+- Causa encontrada en la app: el modo B/N usaba un corte fijo (80 % de la luz del papel); con reflejo las letras quedan gris clarito y se borraban. Si el reflejo deja la zona totalmente blanca, ningún programa la recupera (solo combinando varias fotos, como PhotoScan de Google).
+- Nuevo método (idea de Sauvola/Bernsen): 1) quitar la luz desigual del papel; 2) en zonas de ~1/25 de la hoja medir tinta (mínimo) y papel (máximo); 3) es tinta si la zona tiene contraste (>12 %), el punto es más oscuro que el papel (>7 %) y está bajo el 55 % del rango local; 4) limpieza 2x2. Alto contraste: grises suaves solo junto a las letras. Parámetros elegidos probando en PC (120/70; 150/80 ya perdía letras).
+- Resolución 3200 px y JPEG 95 %, con reintento a 2400 si falta memoria.
+- Aviso de brillo: si ≥2 % de la hoja son bloques de 16 px casi blancos puros (≥250), se muestra el aviso con consejos (flash apagado, luz de costado, inclinar).
+- Jorge aprobó los puntos 1–3 y pidió no olvidar nunca la bitácora de cada mejora en todos los programas.
+- Respaldo: sin cambios (escaneos en Imágenes/JATCamara/Escaneos y Descargas/JATCamara).
