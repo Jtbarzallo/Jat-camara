@@ -283,7 +283,7 @@ class MainActivity : Pantalla() {
             addView(controles)
             addView(ayuda)
         }
-        armar("Cámara JAT", cuerpo, fab(R.drawable.ic_girar) { if (!ocupado) { trasera = !trasera; iniciarCamara() } })
+        armar("JAT Cámara", cuerpo, fab(R.drawable.ic_girar) { if (!ocupado) { trasera = !trasera; iniciarCamara() } })
         ponerChipFlash(); ponerChipTimer(); pintarChip(btnLuz, false)
         pintarChip(txtFoto, true); pintarChip(txtNoche, false)
 

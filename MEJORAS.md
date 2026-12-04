@@ -34,6 +34,11 @@
 - [x] Escaneos a más resolución: 3200 px (antes 2400), JPEG 95 %; si falta memoria baja a 2400.
 - [x] Aviso "⚠️ Hay brillo en la página N" con consejos y botón "Escanear otra vez".
 
+## Hechas (v1.4 — 2026-12-04)
+- [x] Ícono nuevo (opción B elegida por Jorge): fondo verde azulado, lente plateado con vidrio azul y reflejos, punto de flash y ola JanOceans verde. Dibujado desde cero (vector adaptativo).
+- [x] Nombre de la app: "JAT Cámara" (antes "Cámara JAT"), también en títulos y ventanas.
+- [x] Ícono del acceso directo "Escanear" con el mismo estilo (círculo verde azulado y hoja plateada).
+
 ## Pendientes / ideas
 - [ ] Probar en el Redmi Note 11 real: velocidad de ráfaga y calidad del modo noche.
 - [ ] Opción "calidad máxima" para foto normal (hoy usa el modo rápido para que la ráfaga vuele).
@@ -43,6 +48,7 @@
 - [ ] Escaneo: convertir letra a texto (OCR) para copiar o leer en voz alta.
 - [ ] Probar en el celular real el escáner y los modos de alto contraste.
 - [ ] Escaneo sin reflejos con varias fotos combinadas (como Google PhotoScan): cámara de escaneo propia; solo si el aviso de brillo sale seguido.
+- [ ] Ícono para "Íconos temáticos" (un solo color): propuesto, Jorge no lo eligió por ahora.
 - [ ] Probar en el celular real la velocidad de la caricatura con IA (en PC tarda ~0,3 s por pedazo; una foto usa ~6 pedazos).
 - [ ] Caricatura exagerada (cabeza grande): necesitaría servicio pagado en internet; no hecho.
 - Descartado (dic 2026): caricatura estilo dibujo animado con Gemini (pago ~$0,039 por foto). Jorge decidió no usarlo.

@@ -1,4 +1,4 @@
-name: Compilar Cámara JAT
+name: Compilar JAT Cámara
 
 on:
   push:
@@ -36,7 +36,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: Cámara JAT v1.0.${{ github.run_number }}
+          name: JAT Cámara v1.0.${{ github.run_number }}
           files: CamaraJAT.apk
           body: ${{ github.event.head_commit.message }}
           make_latest: true

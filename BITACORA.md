@@ -32,3 +32,9 @@
 - Aviso de brillo: si ≥2 % de la hoja son bloques de 16 px casi blancos puros (≥250), se muestra el aviso con consejos (flash apagado, luz de costado, inclinar).
 - Jorge aprobó los puntos 1–3 y pidió no olvidar nunca la bitácora de cada mejora en todos los programas.
 - Respaldo: sin cambios (escaneos en Imágenes/JATCamara/Escaneos y Descargas/JATCamara).
+
+## 2026-12-04 · v1.4 — Ícono y nombre
+- Jorge mandó la imagen de un ícono que le gusta (fondo verde azulado, lente plateado) y pidió cambiar el ícono; pidió que le avise antes de empezar si tengo más ideas.
+- Se le mostraron 3 opciones (A igual a su idea, B con ola JanOceans, C azul del reproductor) y 3 ideas extra. Eligió B, el punto 1 (nombre "JAT Cámara") y el punto 3 (ícono del acceso directo). No eligió el ícono temático.
+- Se dibujó desde cero (no se copió la imagen): vector adaptativo con degradados (fondo #159098→#0E6A70, aro plateado, vidrio azul radial, ola #7FE0BE). Vista previa revisada en PC antes de subir.
+- Respaldo: sin cambios.

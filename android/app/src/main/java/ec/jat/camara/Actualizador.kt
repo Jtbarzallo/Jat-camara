@@ -75,7 +75,7 @@ object Actualizador {
             progreso(JSONObject().put("estado", estado).put("pct", pct).toString())
         }
 
-        // Android pide permiso para instalar apps desde Cámara JAT (solo la primera vez)
+        // Android pide permiso para instalar apps desde JAT Cámara (solo la primera vez)
         if (!c.packageManager.canRequestPackageInstalls()) {
             avisar("permiso", 0)
             val i = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + c.packageName))
@@ -89,7 +89,7 @@ object Actualizador {
 
         val dm = c.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         val pedido = DownloadManager.Request(Uri.parse(url))
-            .setTitle("Actualización de Cámara JAT")
+            .setTitle("Actualización de JAT Cámara")
             .setMimeType("application/vnd.android.package-archive")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             .setDestinationInExternalFilesDir(c, Environment.DIRECTORY_DOWNLOADS, ARCHIVO)

@@ -38,7 +38,7 @@ object ActualizarUI {
     private fun preguntar(a: Activity, j: JSONObject) {
         val notas = j.optString("notas").ifBlank { "Mejoras y arreglos." }
         AlertDialog.Builder(a)
-            .setTitle("Nueva versión de Cámara JAT: v" + j.optString("nueva"))
+            .setTitle("Nueva versión de JAT Cámara: v" + j.optString("nueva"))
             .setMessage("Tienes la v" + j.optString("actual") + ".\n\nNovedades:\n" + notas)
             .setPositiveButton("Actualizar") { _, _ -> descargar(a, j.optString("url")) }
             .setNegativeButton("Después", null)
@@ -53,14 +53,14 @@ object ActualizarUI {
             setPadding(a.dp(22), a.dp(16), a.dp(22), a.dp(8))
             addView(txt); addView(barra)
         }
-        val d = AlertDialog.Builder(a).setTitle("Actualizando Cámara JAT").setView(caja)
+        val d = AlertDialog.Builder(a).setTitle("Actualizando JAT Cámara").setView(caja)
             .setNegativeButton("Cerrar", null).show()
         Actualizador.descargarEInstalar(a, url) { json ->
             a.runOnUiThread {
                 val e = JSONObject(json)
                 val pct = e.optInt("pct")
                 when (e.optString("estado")) {
-                    "permiso" -> txt.text = "Android pide permiso: activa \"Permitir de esta fuente\" para Cámara JAT, vuelve y toca Actualizar otra vez."
+                    "permiso" -> txt.text = "Android pide permiso: activa \"Permitir de esta fuente\" para JAT Cámara, vuelve y toca Actualizar otra vez."
                     "descargando" -> { barra.progress = pct; txt.text = "Descargando… $pct %" }
                     "instalando" -> { barra.progress = 100; txt.text = "Abriendo el instalador…"; d.dismiss() }
                     "error" -> txt.text = "No se pudo descargar. Revisa el internet e intenta de nuevo."
@@ -95,7 +95,7 @@ class AjustesActivity : Pantalla() {
         interruptor(camara, "Rejilla para encuadrar", Ajustes.cuadricula(this)) { Ajustes.setCuadricula(this, it) }
 
         val act = seccion(caja, "Actualizaciones")
-        act.addView(texto("Cámara JAT  v" + versionApp(), 19f, TEXTO, true).apply { setPadding(0, 0, 0, dp(6)) })
+        act.addView(texto("JAT Cámara  v" + versionApp(), 19f, TEXTO, true).apply { setPadding(0, 0, 0, dp(6)) })
         interruptor(act, "Buscar versión nueva al abrir", Ajustes.autoActualizar(this)) { Ajustes.setAutoActualizar(this, it) }
         val estado = texto("", 16f, GRIS)
         act.addView(boton("Buscar actualización ahora", true) {

@@ -1,4 +1,4 @@
-# **Cámara JAT**
+# **JAT Cámara**
 
 App de cámara para Android (hecha para el Redmi Note 11) con **ráfaga**, **modo noche**, **mejorar fotos** y **escáner de documentos**. Interfaz clara con el mismo estilo del Reproductor JAT.
 
