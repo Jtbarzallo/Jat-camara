@@ -41,6 +41,12 @@ class VisorActivity : Pantalla() {
     private lateinit var contador: TextView
     private lateinit var barraNormal: LinearLayout
     private lateinit var panelMejorar: LinearLayout
+    private lateinit var panelCaricatura: LinearLayout
+    private lateinit var chipDibujo: TextView
+    private lateinit var chipIa: TextView
+    private lateinit var estadoCaricatura: TextView
+    private var caricatura: Bitmap? = null
+    private var procesando = false
     private lateinit var cargando: TextView
 
     // Editor
@@ -74,24 +80,31 @@ class VisorActivity : Pantalla() {
 
         // Botones de abajo
         barraNormal = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.VERTICAL
             setPadding(dp(8), dp(10), dp(8), dp(14))
         }
         val lp = { LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(4), 0, dp(4), 0) } }
-        barraNormal.addView(boton("◀") { mover(-1) }, lp())
-        barraNormal.addView(boton("✨\nMejorar", true) { abrirMejorar() }, lp())
-        barraNormal.addView(boton("📤\nEnviar") { compartir() }, lp())
-        barraNormal.addView(boton("🗑\nBorrar") { borrar() }, lp())
-        barraNormal.addView(boton("▶") { mover(1) }, lp())
+        val fila1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fila1.addView(boton("◀") { mover(-1) }, LinearLayout.LayoutParams(dp(64), -2).apply { setMargins(dp(4), 0, dp(4), 0) })
+        fila1.addView(boton("✨ Mejorar", true) { abrirMejorar() }, lp())
+        fila1.addView(boton("🎨 Caricatura", true) { abrirCaricatura() }, lp())
+        fila1.addView(boton("▶") { mover(1) }, LinearLayout.LayoutParams(dp(64), -2).apply { setMargins(dp(4), 0, dp(4), 0) })
+        val fila2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
+        fila2.addView(boton("📤 Enviar") { compartir() }, lp())
+        fila2.addView(boton("🗑 Borrar") { borrar() }, lp())
+        barraNormal.addView(fila1); barraNormal.addView(fila2)
 
         panelMejorar = construirPanel()
         panelMejorar.visibility = View.GONE
+        panelCaricatura = construirPanelCaricatura()
+        panelCaricatura.visibility = View.GONE
 
         val cuerpo = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(zona, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(barraNormal)
             addView(panelMejorar)
+            addView(panelCaricatura)
         }
         contador = armar("Foto", cuerpo)
 
@@ -99,7 +112,7 @@ class VisorActivity : Pantalla() {
         val gestos = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent) = true
             override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
-                if (panelMejorar.visibility == View.VISIBLE || e1 == null) return false
+                if (panelMejorar.visibility == View.VISIBLE || panelCaricatura.visibility == View.VISIBLE || e1 == null) return false
                 val dx = e2.x - e1.x
                 if (abs(dx) > dp(80) && abs(dx) > abs(e2.y - e1.y)) { mover(if (dx < 0) 1 else -1); return true }
                 return false
@@ -120,7 +133,9 @@ class VisorActivity : Pantalla() {
     }
 
     private fun atras() {
-        if (panelMejorar.visibility == View.VISIBLE) cerrarMejorar() else finish()
+        if (panelMejorar.visibility == View.VISIBLE) cerrarMejorar()
+        else if (panelCaricatura.visibility == View.VISIBLE) cerrarCaricatura()
+        else finish()
     }
 
     private fun recargar(mostrar: Uri?) {
@@ -303,6 +318,100 @@ class VisorActivity : Pantalla() {
                 barraNormal.visibility = View.VISIBLE
                 base = null
                 if (prefijo != null) mostrarFoto() else recargar(uri)
+            }
+        }.start()
+    }
+
+    // ---------------------------------------------------------------- Caricatura
+
+    private fun construirPanelCaricatura(): LinearLayout {
+        val p = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = fondoRedondo(TARJETA, dp(18).toFloat())
+            setPadding(dp(14), dp(12), dp(14), dp(18))
+        }
+        p.addView(texto("🎨 Caricatura", 22f, AZUL, true))
+        chipDibujo = chip("🖍 Dibujo (rápido)") { hacerCaricatura(false) }
+        chipIa = chip("🤖 Con IA (unos segundos)") { hacerCaricatura(true) }
+        p.addView(filaChips(listOf(chipDibujo, chipIa)).apply { setPadding(0, dp(6), 0, 0) })
+        estadoCaricatura = texto("Elige un estilo.", 17f, GRIS).apply { setPadding(dp(4), dp(6), 0, dp(4)) }
+        p.addView(estadoCaricatura)
+        val f = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
+        f.addView(boton("✖ Cancelar") { cerrarCaricatura() }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+        f.addView(boton("💾 Guardar copia", true) { guardarCaricatura() }, LinearLayout.LayoutParams(0, -2, 1f))
+        p.addView(f)
+        return p
+    }
+
+    private fun abrirCaricatura() {
+        if (fotos.getOrNull(indice) == null) return
+        caricatura = null
+        pintarChip(chipDibujo, false); pintarChip(chipIa, false)
+        estadoCaricatura.text = "Elige un estilo."
+        barraNormal.visibility = View.GONE
+        panelCaricatura.visibility = View.VISIBLE
+    }
+
+    private fun cerrarCaricatura() {
+        if (procesando) return
+        panelCaricatura.visibility = View.GONE
+        barraNormal.visibility = View.VISIBLE
+        caricatura = null
+        mostrarFoto()
+    }
+
+    private fun hacerCaricatura(conIa: Boolean) {
+        val f = fotos.getOrNull(indice) ?: return
+        if (procesando) return
+        procesando = true
+        pintarChip(chipDibujo, !conIa); pintarChip(chipIa, conIa)
+        estadoCaricatura.text = if (conIa) "La IA está dibujando…" else "Dibujando…"
+        cargando.text = "🎨 Trabajando…"; cargando.visibility = View.VISIBLE
+        Thread {
+            var r: Bitmap? = null
+            var error = false
+            try {
+                val base = Fotos.cargar(this, f.uri, if (conIa) 1280 else 1600)
+                if (base != null) {
+                    r = if (conIa) Caricatura.ia(this, base) { hecho, total ->
+                        runOnUiThread { cargando.text = "🤖 ${hecho * 100 / total} %" }
+                    } else Caricatura.dibujo(base)
+                    if (r !== base) base.recycle()
+                }
+            } catch (_: OutOfMemoryError) { error = true } catch (_: Exception) { error = true }
+            runOnUiThread {
+                procesando = false
+                cargando.visibility = View.GONE
+                if (r == null || error) {
+                    estadoCaricatura.text = "No se pudo hacer la caricatura. Intenta otra vez."
+                } else {
+                    caricatura = r
+                    imagen.setImageBitmap(r)
+                    estadoCaricatura.text = if (conIa) "Listo ✓ Si te gusta, toca Guardar copia." else "Listo ✓ Prueba también \"Con IA\" o guarda la copia."
+                }
+            }
+        }.start()
+    }
+
+    private fun guardarCaricatura() {
+        val c = caricatura
+        if (c == null || procesando) {
+            Toast.makeText(this, "Primero elige un estilo", Toast.LENGTH_SHORT).show(); return
+        }
+        procesando = true
+        cargando.text = "Guardando…"; cargando.visibility = View.VISIBLE
+        Thread {
+            val hora = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+            val uri = Fotos.guardarBitmap(this, c, "JAT_CARICATURA_$hora")
+            runOnUiThread {
+                procesando = false
+                cargando.visibility = View.GONE
+                if (uri == null) { Toast.makeText(this, "No se pudo guardar", Toast.LENGTH_LONG).show(); return@runOnUiThread }
+                Toast.makeText(this, "Caricatura guardada ✓ (la original no se tocó)", Toast.LENGTH_LONG).show()
+                panelCaricatura.visibility = View.GONE
+                barraNormal.visibility = View.VISIBLE
+                caricatura = null
+                if (prefijo != null || carpeta != Fotos.CARPETA) mostrarFoto() else recargar(uri)
             }
         }.start()
     }

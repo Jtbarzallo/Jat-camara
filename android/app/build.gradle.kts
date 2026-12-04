@@ -43,6 +43,11 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 
+    // El modelo de IA se lee directo del APK (sin comprimir)
+    androidResources {
+        noCompress += "tflite"
+    }
+
     lint {
         abortOnError = false
         checkReleaseBuilds = false
@@ -55,6 +60,8 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     // Escáner de documentos de Google (detecta bordes y endereza la hoja)
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
+    // Caricatura con IA (TensorFlow Lite)
+    implementation("org.tensorflow:tensorflow-lite:2.16.1")
     val camerax = "1.4.1"
     implementation("androidx.camera:camera-core:$camerax")
     implementation("androidx.camera:camera-camera2:$camerax")

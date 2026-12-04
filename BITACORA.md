@@ -14,3 +14,9 @@
 - Alto contraste: se estima la luz del papel por zonas (máximo local + promedio) y se divide; así se quitan sombras. B/N = umbral 80 % del papel.
 - Interfaz: Jorge pidió que se parezca al Reproductor JAT y eligió "todo claro" y barra Cámara · Escanear · Fotos · Ajustes. Colores copiados del reproductor (#FBFBFC, #1E3A8A, #DCE4F4, chips #E6E8ED).
 - Regla de respaldo: escaneos en Imágenes/JATCamara/Escaneos (imagen) y Descargas/JATCamara (PDF); no se borran al desinstalar.
+
+## 2026-12-03 · v1.2 — Caricaturas
+- Jorge preguntó si se pueden convertir fotos en caricaturas; se le mostraron ejemplos y pidió aplicar "Dibujo" e "IA" a la app.
+- Dibujo: bilateral 5x5 ×3 a media resolución, escalones de luz (9) conservando el color, saturación +15 %, bordes = más oscuro que el promedio 9x9 menos 8, limpieza 2x2. Probado antes en PC con fotos de prueba.
+- IA: modelo whitebox_cartoon_gan_dr.tflite (entrada 512x512, valores -1..1) tomado del tutorial CartoonGAN-e2e-tflite (Apache 2.0); los pesos vienen de White-box Cartoonization, que pide uso NO comercial → solo uso personal. Se procesa por pedazos con mezcla suave (sin costuras, verificado en PC).
+- Respaldo: las caricaturas se guardan como copia en Imágenes/JATCamara (no se borran al desinstalar).

@@ -10,6 +10,7 @@ La app avisa sola cuando hay una versión nueva y se actualiza con un toque (⚙
 - Al terminar la ráfaga: muestra todas, marca con ⭐ la más nítida y deja quedarse solo con ella o borrar las marcadas.
 - **🌙 Modo noche:** toma varias fotos seguidas, las alinea y las junta en una con menos ruido y más luz.
 - **✨ Mejorar:** brillo, contraste, color, nitidez y botón Automático. Guarda una copia; la original no se toca.
+- **🎨 Caricatura:** estilo Dibujo (cómic) o Con IA, sin internet. El modelo de IA es solo para uso personal (no comercial).
 - **📄 Escanear:** detecta los bordes, endereza la hoja y guarda en PDF o imagen, en modo Original, Blanco y negro (imprimir) o Alto contraste (leer).
 - Flash (No/Auto/Sí), temporizador (3 s / 10 s), rejilla, luz (exposición), zoom con dos dedos, tocar para enfocar, cámara frontal.
 

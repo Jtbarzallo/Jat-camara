@@ -35,15 +35,15 @@ class FotosActivity : Pantalla() {
     override val pestana = 2
 
     companion object {
-        const val FOTO = 1; const val RAFAGA = 2; const val NOCHE = 3; const val MEJORADA = 4; const val ESCANEO = 5
-        val NOMBRES = mapOf(FOTO to "Foto", RAFAGA to "Ráfaga", NOCHE to "Foto de noche", MEJORADA to "Foto mejorada", ESCANEO to "Escaneo")
+        const val FOTO = 1; const val RAFAGA = 2; const val NOCHE = 3; const val MEJORADA = 4; const val ESCANEO = 5; const val CARICATURA = 6
+        val NOMBRES = mapOf(FOTO to "Foto", RAFAGA to "Ráfaga", NOCHE to "Foto de noche", MEJORADA to "Foto mejorada", ESCANEO to "Escaneo", CARICATURA to "Caricatura")
     }
 
     private var todas: List<Entrada> = emptyList()
     private var vistas: List<Entrada> = emptyList()
     private var filtro = 0
     private val chips = ArrayList<TextView>()
-    private val etiquetas = listOf("Todas", "Fotos", "Ráfagas", "🌙 Noche", "✨ Mejoradas", "📄 Escaneos")
+    private val etiquetas = listOf("Todas", "Fotos", "Ráfagas", "🌙 Noche", "✨ Mejoradas", "📄 Escaneos", "🎨 Caricaturas")
     private lateinit var vacio: TextView
     private lateinit var adaptador: Adaptador
 
@@ -92,6 +92,7 @@ class FotosActivity : Pantalla() {
         f.nombre.startsWith("JAT_RAFAGA_") -> RAFAGA
         f.nombre.startsWith("JAT_NOCHE_") -> NOCHE
         f.nombre.startsWith("JAT_MEJORADA_") -> MEJORADA
+        f.nombre.startsWith("JAT_CARICATURA_") -> CARICATURA
         else -> FOTO
     }
 

@@ -24,6 +24,11 @@
 - [x] Fotos con filtros (Todas, Fotos, Ráfagas, Noche, Mejoradas, Escaneos); cada ráfaga es una sola fila.
 - [x] Firma JanOceans igual a la del Reproductor (tarjeta blanca con olas).
 
+## Hechas (v1.2 — 2026-12-03)
+- [x] 🎨 Caricatura en el visor: "Dibujo" (filtro cómic: colores planos + bordes negros, sin internet) y "Con IA" (modelo White-box Cartoonization en TensorFlow Lite, sin internet, por pedazos de 512 px sin costuras).
+- [x] Guarda copia JAT_CARICATURA_ (la original no se toca); filtro "🎨 Caricaturas" en Fotos.
+- [x] Visor con botones en dos filas (Mejorar · Caricatura / Enviar · Borrar).
+
 ## Pendientes / ideas
 - [ ] Probar en el Redmi Note 11 real: velocidad de ráfaga y calidad del modo noche.
 - [ ] Opción "calidad máxima" para foto normal (hoy usa el modo rápido para que la ráfaga vuele).
@@ -32,3 +37,5 @@
 - [ ] Hacer GIF o vídeo cortito con las fotos de una ráfaga.
 - [ ] Escaneo: convertir letra a texto (OCR) para copiar o leer en voz alta.
 - [ ] Probar en el celular real el escáner y los modos de alto contraste.
+- [ ] Probar en el celular real la velocidad de la caricatura con IA (en PC tarda ~0,3 s por pedazo; una foto usa ~6 pedazos).
+- [ ] Caricatura exagerada (cabeza grande): necesitaría servicio pagado en internet; no hecho.
