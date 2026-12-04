@@ -20,3 +20,6 @@
 - Dibujo: bilateral 5x5 ×3 a media resolución, escalones de luz (9) conservando el color, saturación +15 %, bordes = más oscuro que el promedio 9x9 menos 8, limpieza 2x2. Probado antes en PC con fotos de prueba.
 - IA: modelo whitebox_cartoon_gan_dr.tflite (entrada 512x512, valores -1..1) tomado del tutorial CartoonGAN-e2e-tflite (Apache 2.0); los pesos vienen de White-box Cartoonization, que pide uso NO comercial → solo uso personal. Se procesa por pedazos con mezcla suave (sin costuras, verificado en PC).
 - Respaldo: las caricaturas se guardan como copia en Imágenes/JATCamara (no se borran al desinstalar).
+
+## 2026-12-04
+- Jorge vio el estilo de caricatura animada (FrameArto). Se le explicó que requiere IA generativa por internet (Gemini, ~$0,039 por imagen, plan pagado). Decidió no usarlo; no se integra.
