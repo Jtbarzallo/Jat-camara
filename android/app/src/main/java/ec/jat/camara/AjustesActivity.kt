@@ -11,7 +11,6 @@ import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import org.json.JSONObject
 
 /** Ventanas de "hay versión nueva" y barra de descarga. */
@@ -71,73 +70,68 @@ object ActualizarUI {
     }
 }
 
-class AjustesActivity : ComponentActivity() {
+class AjustesActivity : Pantalla() {
+
+    override val pestana = 3
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = FONDO
-        window.navigationBarColor = FONDO
 
         val caja = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(36), dp(18), dp(18))
+            setPadding(dp(14), dp(12), dp(14), dp(20))
         }
-        val scroll = ScrollView(this).apply { setBackgroundColor(FONDO); addView(caja) }
 
-        val arriba = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        arriba.addView(boton("◀ Volver") { finish() })
-        arriba.addView(texto("  ⚙ Ajustes", 26f, TEXTO, true))
-        caja.addView(arriba)
+        val rafaga = seccion(caja, "Ráfaga")
+        nota(rafaga, "Máximo de fotos al mantener apretado el botón:")
+        opciones(rafaga, listOf(10, 20, 30, 50), Ajustes.limiteRafaga(this)) { Ajustes.setLimiteRafaga(this, it) }
 
-        titulo(caja, "Ráfaga: máximo de fotos")
-        opciones(caja, listOf(10, 20, 30, 50), Ajustes.limiteRafaga(this)) { Ajustes.setLimiteRafaga(this, it) }
-        nota(caja, "Mantén apretado el botón para disparar. Se detiene al soltar o al llegar a este número.")
+        val noche = seccion(caja, "🌙 Modo noche")
+        nota(noche, "Fotos que junta. Más fotos = menos granitos, pero hay que sostener quieto más tiempo.")
+        opciones(noche, listOf(4, 6, 8), Ajustes.fotosNoche(this)) { Ajustes.setFotosNoche(this, it) }
 
-        titulo(caja, "🌙 Modo noche: fotos que junta")
-        opciones(caja, listOf(4, 6, 8), Ajustes.fotosNoche(this)) { Ajustes.setFotosNoche(this, it) }
-        nota(caja, "Más fotos = menos granitos, pero hay que sostener el celular quieto más tiempo.")
+        val camara = seccion(caja, "Cámara")
+        interruptor(camara, "Sonido al tomar la foto", Ajustes.sonido(this)) { Ajustes.setSonido(this, it) }
+        interruptor(camara, "Rejilla para encuadrar", Ajustes.cuadricula(this)) { Ajustes.setCuadricula(this, it) }
 
-        titulo(caja, "Cámara")
-        interruptor(caja, "Sonido al tomar la foto", Ajustes.sonido(this)) { Ajustes.setSonido(this, it) }
-        interruptor(caja, "Rejilla para encuadrar", Ajustes.cuadricula(this)) { Ajustes.setCuadricula(this, it) }
-
-        titulo(caja, "Actualizaciones")
-        interruptor(caja, "Buscar versión nueva al abrir", Ajustes.autoActualizar(this)) { Ajustes.setAutoActualizar(this, it) }
-        val estado = texto("Versión instalada: v" + versionApp(), 16f, GRIS)
-        caja.addView(boton("🔄 Buscar actualización ahora", VERDE_OSCURO) {
+        val act = seccion(caja, "Actualizaciones")
+        act.addView(texto("Cámara JAT  v" + versionApp(), 19f, TEXTO, true).apply { setPadding(0, 0, 0, dp(6)) })
+        interruptor(act, "Buscar versión nueva al abrir", Ajustes.autoActualizar(this)) { Ajustes.setAutoActualizar(this, it) }
+        val estado = texto("", 16f, GRIS)
+        act.addView(boton("Buscar actualización ahora", true) {
             ActualizarUI.revisar(this, silencioso = false) { estado.text = it }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        caja.addView(estado.apply { setPadding(0, dp(8), 0, 0) })
+        act.addView(estado.apply { setPadding(0, dp(8), 0, 0) })
 
-        titulo(caja, "Respaldo")
-        nota(caja, "Tus fotos se guardan en la galería, carpeta Imágenes/JATCamara. No se borran si desinstalas la app o borras sus datos.")
+        val resp = seccion(caja, "Respaldo")
+        nota(resp, "Fotos: galería, carpeta Imágenes/JATCamara.\nEscaneos: Imágenes/JATCamara/Escaneos y Descargas/JATCamara (PDF).\nNo se borran si desinstalas la app o borras sus datos.")
 
-        caja.addView(firma(versionApp()))
-        setContentView(scroll)
+        caja.addView(firma(), LinearLayout.LayoutParams(-2, -2).apply {
+            gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(18); bottomMargin = dp(10)
+        })
+        armar("Ajustes", ScrollView(this).apply { addView(caja) })
     }
 
-    private fun titulo(caja: LinearLayout, t: String) =
-        caja.addView(texto(t, 20f, VERDE, true).apply { setPadding(0, dp(22), 0, dp(8)) })
+    private fun seccion(caja: LinearLayout, t: String): LinearLayout {
+        val c = tarjeta()
+        c.addView(texto(t, 20f, TEXTO, true).apply { setPadding(0, 0, 0, dp(8)) })
+        caja.addView(c, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+        return c
+    }
 
     private fun nota(caja: LinearLayout, t: String) =
-        caja.addView(texto(t, 15f, GRIS).apply { setPadding(0, dp(6), 0, 0) })
+        caja.addView(texto(t, 16f, GRIS).apply { setPadding(0, 0, 0, dp(10)) })
 
     private fun opciones(caja: LinearLayout, valores: List<Int>, actual: Int, elegir: (Int) -> Unit) {
         val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val botones = ArrayList<TextView>()
-        fun pintar(sel: Int) {
-            for ((i, b) in botones.withIndex()) {
-                val activo = valores[i] == sel
-                b.background = fondoRedondo(if (activo) VERDE else PANEL, dp(14).toFloat())
-                b.setTextColor(if (activo) Color.BLACK else TEXTO)
-            }
-        }
         for (v in valores) {
-            val b = boton("$v") { elegir(v); pintar(v) }
+            val b = chip("$v") {}
+            b.setOnClickListener { elegir(v); botones.forEachIndexed { i, x -> pintarChip(x, valores[i] == v) } }
+            pintarChip(b, v == actual)
             botones.add(b)
             fila.addView(b, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
         }
-        pintar(actual)
         caja.addView(fila)
     }
 

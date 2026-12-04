@@ -14,9 +14,21 @@
 - [x] Letra grande y botones grandes; firma JanOceans en Ajustes.
 - [x] Respaldo: fotos en la galería pública (sobreviven si se desinstala la app); registro de errores en archivo.
 
+## Hechas (v1.1 — 2026-12-03)
+- [x] Escáner de documentos (ML Kit de Google): detecta bordes, endereza la hoja, varias páginas, importar de galería.
+- [x] Modos de escaneo: Original, Blanco y negro (imprimir) y Alto contraste (leer); quita sombras del papel.
+- [x] Formato: PDF, imagen o los dos. PDF tamaño A4 armado por la app.
+- [x] Visor de PDF dentro de la app, enviar y borrar.
+- [x] Acceso directo "Escanear" al mantener apretado el ícono.
+- [x] Interfaz clara igual al Reproductor JAT: título grande, chips redondeados, azul marino, lista con miniaturas, barra de abajo (Cámara · Escanear · Fotos · Ajustes).
+- [x] Fotos con filtros (Todas, Fotos, Ráfagas, Noche, Mejoradas, Escaneos); cada ráfaga es una sola fila.
+- [x] Firma JanOceans igual a la del Reproductor (tarjeta blanca con olas).
+
 ## Pendientes / ideas
 - [ ] Probar en el Redmi Note 11 real: velocidad de ráfaga y calidad del modo noche.
 - [ ] Opción "calidad máxima" para foto normal (hoy usa el modo rápido para que la ráfaga vuele).
 - [ ] Modo noche a resolución completa (hoy trabaja a la mitad para no quedarse sin memoria).
 - [ ] Vídeo.
 - [ ] Hacer GIF o vídeo cortito con las fotos de una ráfaga.
+- [ ] Escaneo: convertir letra a texto (OCR) para copiar o leer en voz alta.
+- [ ] Probar en el celular real el escáner y los modos de alto contraste.

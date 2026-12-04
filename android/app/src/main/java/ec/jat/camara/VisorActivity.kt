@@ -29,9 +29,11 @@ import java.util.concurrent.Executors
 import kotlin.math.abs
 
 /** Ver una foto en grande, compartirla, borrarla o mejorarla. */
-class VisorActivity : ComponentActivity() {
+class VisorActivity : Pantalla() {
 
     private var prefijo: String? = null
+    private var carpeta = Fotos.CARPETA
+    private var primera: Uri? = null
     private var fotos: List<Foto> = emptyList()
     private var indice = 0
 
@@ -57,47 +59,41 @@ class VisorActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.BLACK
-        window.navigationBarColor = Color.BLACK
         prefijo = intent.getStringExtra("prefijo")
-        indice = intent.getIntExtra("indice", 0)
+        carpeta = intent.getStringExtra("carpeta") ?: Fotos.CARPETA
+        primera = intent.getStringExtra("uri")?.let { Uri.parse(it) }
 
-        val raiz = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        val zona = FrameLayout(this).apply { setBackgroundColor(TARJETA) }
         imagen = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
-        raiz.addView(imagen, FrameLayout.LayoutParams(-1, -1))
-
+        zona.addView(imagen, FrameLayout.LayoutParams(-1, -1))
         cargando = texto("", 22f, Color.WHITE, true).apply {
-            gravity = Gravity.CENTER; setShadowLayer(10f, 0f, 0f, Color.BLACK); visibility = View.GONE
+            gravity = Gravity.CENTER; background = fondoRedondo(AZUL, dp(16).toFloat())
+            setPadding(dp(20), dp(14), dp(20), dp(14)); visibility = View.GONE
         }
-        raiz.addView(cargando, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
-
-        val arriba = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(0x99000000.toInt()); setPadding(dp(10), dp(32), dp(10), dp(8))
-        }
-        arriba.addView(boton("◀ Volver") { atras() })
-        contador = texto("", 20f, TEXTO, true).apply { setPadding(dp(14), 0, 0, 0) }
-        arriba.addView(contador)
-        raiz.addView(arriba, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
+        zona.addView(cargando, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
 
         // Botones de abajo
         barraNormal = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setBackgroundColor(0x99000000.toInt()); setPadding(dp(6), dp(8), dp(6), dp(18))
+            setPadding(dp(8), dp(10), dp(8), dp(14))
         }
-        val lp = { LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) } }
+        val lp = { LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(4), 0, dp(4), 0) } }
         barraNormal.addView(boton("◀") { mover(-1) }, lp())
-        barraNormal.addView(boton("✨\nMejorar", VERDE_OSCURO) { abrirMejorar() }, lp())
+        barraNormal.addView(boton("✨\nMejorar", true) { abrirMejorar() }, lp())
         barraNormal.addView(boton("📤\nEnviar") { compartir() }, lp())
         barraNormal.addView(boton("🗑\nBorrar") { borrar() }, lp())
         barraNormal.addView(boton("▶") { mover(1) }, lp())
-        raiz.addView(barraNormal, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
 
         panelMejorar = construirPanel()
         panelMejorar.visibility = View.GONE
-        raiz.addView(panelMejorar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
 
-        setContentView(raiz)
+        val cuerpo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(zona, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(barraNormal)
+            addView(panelMejorar)
+        }
+        contador = armar("Foto", cuerpo)
 
         // Deslizar a los lados = otra foto
         val gestos = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
@@ -115,7 +111,7 @@ class VisorActivity : ComponentActivity() {
             override fun handleOnBackPressed() = atras()
         })
 
-        recargar(null)
+        recargar(primera)
     }
 
     override fun onDestroy() {
@@ -129,7 +125,7 @@ class VisorActivity : ComponentActivity() {
 
     private fun recargar(mostrar: Uri?) {
         Thread {
-            val lista = Fotos.listar(this, prefijo)
+            val lista = Fotos.listar(this, prefijo, carpeta)
             runOnUiThread {
                 fotos = lista
                 if (fotos.isEmpty()) { finish(); return@runOnUiThread }
@@ -152,7 +148,7 @@ class VisorActivity : ComponentActivity() {
 
     private fun mostrarFoto() {
         val f = fotos[indice]
-        contador.text = "${indice + 1} / ${fotos.size}"
+        contador.text = "Foto ${indice + 1} de ${fotos.size}"
         val pedido = ++turno
         Thread {
             val bmp = Fotos.cargar(this, f.uri, 2048)
@@ -187,17 +183,17 @@ class VisorActivity : ComponentActivity() {
     private fun construirPanel(): LinearLayout {
         val p = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = fondoRedondo(0xEE121721.toInt(), dp(18).toFloat())
+            background = fondoRedondo(TARJETA, dp(18).toFloat())
             setPadding(dp(14), dp(12), dp(14), dp(18))
         }
-        p.addView(texto("✨ Mejorar foto", 22f, VERDE, true))
+        p.addView(texto("✨ Mejorar foto", 22f, AZUL, true))
         fila(p, "brillo", "☀ Brillo", -100, 100)
         fila(p, "contraste", "◐ Contraste", -100, 100)
         fila(p, "color", "🎨 Color", -100, 100)
         fila(p, "nitidez", "🔍 Nitidez", 0, 100)
 
         val f1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
-        f1.addView(boton("✨ Automático", VERDE, Color.BLACK) {
+        f1.addView(boton("✨ Automático", true) {
             ajuste = Ajuste(brillo = 0, contraste = 10, color = 15, nitidez = 35, auto = true)
             ponerBarras(); vistaPrevia()
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
@@ -208,7 +204,7 @@ class VisorActivity : ComponentActivity() {
 
         val f2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
         f2.addView(boton("✖ Cancelar") { cerrarMejorar() }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
-        f2.addView(boton("💾 Guardar copia", VERDE_OSCURO) { guardarMejorada() }, LinearLayout.LayoutParams(0, -2, 1f))
+        f2.addView(boton("💾 Guardar copia", true) { guardarMejorada() }, LinearLayout.LayoutParams(0, -2, 1f))
         p.addView(f2)
         return p
     }

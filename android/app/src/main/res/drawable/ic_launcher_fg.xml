@@ -5,9 +5,9 @@
     <path android:fillColor="#2ECC71"
         android:pathData="M36,40h8l4,-6h12l4,6h8a4,4 0,0 1,4 4v26a4,4 0,0 1,-4 4h-36a4,4 0,0 1,-4 -4v-26a4,4 0,0 1,4 -4z"/>
     <!-- lente -->
-    <path android:fillColor="#0F1524" android:pathData="M54,57m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0"/>
-    <path android:fillColor="#00E5FF" android:pathData="M54,57m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0"/>
+    <path android:fillColor="#1E3A8A" android:pathData="M54,57m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0"/>
+    <path android:fillColor="#DCE4F4" android:pathData="M54,57m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0"/>
     <!-- ola -->
-    <path android:strokeColor="#2ECC71" android:strokeWidth="2.5" android:fillColor="#00000000"
+    <path android:strokeColor="#2EAF6B" android:strokeWidth="2.5" android:fillColor="#00000000"
         android:pathData="M32,82 Q38,77 44,82 T56,82 T68,82 T80,82"/>
 </vector>

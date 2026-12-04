@@ -56,17 +56,21 @@ import java.util.concurrent.TimeUnit
 class Rejilla(c: Context) : View(c) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x88FFFFFF.toInt(); strokeWidth = c.dp(1).toFloat() }
     override fun onDraw(canvas: Canvas) {
-        val w = width.toFloat()
-        val alto = minOf(height.toFloat(), w * 4f / 3f)
-        val arriba = (height - alto) / 2f
+        val w = width.toFloat(); val h = height.toFloat()
+        val ancho: Float; val alto: Float
+        if (h / w > 4f / 3f) { ancho = w; alto = w * 4f / 3f } else { alto = h; ancho = h * 3f / 4f }
+        val izq = (w - ancho) / 2f; val arriba = (h - alto) / 2f
         for (i in 1..2) {
-            val x = w * i / 3f; canvas.drawLine(x, arriba, x, arriba + alto, p)
-            val y = arriba + alto * i / 3f; canvas.drawLine(0f, y, w, y, p)
+            val x = izq + ancho * i / 3f; canvas.drawLine(x, arriba, x, arriba + alto, p)
+            val y = arriba + alto * i / 3f; canvas.drawLine(izq, y, izq + ancho, y, p)
         }
     }
 }
 
-class MainActivity : ComponentActivity() {
+class MainActivity : Pantalla() {
+
+    override val pestana = 0
+
 
     private lateinit var vista: PreviewView
     private lateinit var rejilla: Rejilla
@@ -120,8 +124,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.BLACK
-        window.navigationBarColor = Color.BLACK
         sonido.load(MediaActionSound.SHUTTER_CLICK)
         construir()
 
@@ -152,8 +154,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         if (orientacion.canDetectOrientation()) orientacion.enable()
-        rejilla.visibility = if (Ajustes.cuadricula(this)) View.VISIBLE else View.GONE
-        btnRejilla.text = "▦\n" + if (Ajustes.cuadricula(this)) "Sí" else "No"
+        ponerChipRejilla()
         ayuda.text = textoAyuda()
         cargarMiniatura()
     }
@@ -172,112 +173,119 @@ class MainActivity : ComponentActivity() {
 
     // ---------------------------------------------------------------- pantalla
 
-    private fun circulo(color: Int, borde: Int = 0, colorBorde: Int = 0) = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL; setColor(color)
-        if (borde > 0) setStroke(borde, colorBorde)
+    private fun ponerChipFlash() {
+        btnFlash.text = "⚡ Flash: " + when (flash) {
+            ImageCapture.FLASH_MODE_AUTO -> "Auto"; ImageCapture.FLASH_MODE_ON -> "Sí"; else -> "No"
+        }
+        pintarChip(btnFlash, flash != ImageCapture.FLASH_MODE_OFF)
     }
 
-    private fun botonArriba(t: String, accion: () -> Unit) = texto(t, 15f, TEXTO, true).apply {
-        gravity = Gravity.CENTER
-        setPadding(0, dp(6), 0, dp(6))
-        setOnClickListener { accion() }
+    private fun ponerChipTimer() {
+        btnTimer.text = "⏱ " + if (temporizador == 0) "Sin espera" else "${temporizador} s"
+        pintarChip(btnTimer, temporizador > 0)
+    }
+
+    private fun ponerChipRejilla() {
+        val v = Ajustes.cuadricula(this)
+        pintarChip(btnRejilla, v)
+        rejilla.visibility = if (v) View.VISIBLE else View.GONE
     }
 
     @SuppressLint("ClickableViewAccessibility")
     private fun construir() {
-        val raiz = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
-
-        vista = PreviewView(this).apply { scaleType = PreviewView.ScaleType.FIT_CENTER }
-        raiz.addView(vista, FrameLayout.LayoutParams(-1, -1))
-
-        rejilla = Rejilla(this)
-        raiz.addView(rejilla, FrameLayout.LayoutParams(-1, -1))
-
-        enfoque = View(this).apply {
-            background = circulo(Color.TRANSPARENT, dp(3), 0xFFFFD60A.toInt()); visibility = View.GONE
+        // Chips de arriba (como los filtros del reproductor)
+        btnFlash = chip("⚡ Flash: No") { cambiarFlash() }
+        btnTimer = chip("⏱ Sin espera") { cambiarTemporizador() }
+        btnRejilla = chip("▦ Rejilla") { Ajustes.setCuadricula(this, !Ajustes.cuadricula(this)); ponerChipRejilla() }
+        btnLuz = chip("☀ Luz") {
+            val ver = filaLuz.visibility != View.VISIBLE
+            filaLuz.visibility = if (ver) View.VISIBLE else View.GONE
+            pintarChip(btnLuz, ver)
         }
-        raiz.addView(enfoque, FrameLayout.LayoutParams(dp(76), dp(76)))
 
-        aviso = texto("", 44f, Color.WHITE, true).apply {
+        // Zona de la cámara, con esquinas redondeadas
+        val zona = FrameLayout(this).apply {
+            background = fondoRedondo(TARJETA, dp(18).toFloat())
+            clipToOutline = true
+        }
+        vista = PreviewView(this).apply {
+            scaleType = PreviewView.ScaleType.FIT_CENTER
+            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+        }
+        zona.addView(vista, FrameLayout.LayoutParams(-1, -1))
+        rejilla = Rejilla(this)
+        zona.addView(rejilla, FrameLayout.LayoutParams(-1, -1))
+        enfoque = View(this).apply {
+            background = circulo(Color.TRANSPARENT, dp(3), Color.WHITE); visibility = View.GONE
+        }
+        zona.addView(enfoque, FrameLayout.LayoutParams(dp(76), dp(76)))
+        aviso = texto("", 34f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
-            setShadowLayer(12f, 0f, 0f, Color.BLACK)
+            background = fondoRedondo(colorConAlfa(AZUL, 230), dp(20).toFloat())
+            setPadding(dp(24), dp(14), dp(24), dp(14))
             visibility = View.GONE
         }
-        raiz.addView(aviso, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        zona.addView(aviso, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
 
-        // Barra de arriba
-        val arriba = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setBackgroundColor(0x99000000.toInt())
-            setPadding(dp(4), dp(30), dp(4), dp(4))
-        }
-        btnFlash = botonArriba("⚡\nNo") { cambiarFlash() }
-        btnTimer = botonArriba("⏱\nNo") { cambiarTemporizador() }
-        btnRejilla = botonArriba("▦\nNo") {
-            val v = !Ajustes.cuadricula(this); Ajustes.setCuadricula(this, v)
-            rejilla.visibility = if (v) View.VISIBLE else View.GONE
-            btnRejilla.text = "▦\n" + if (v) "Sí" else "No"
-        }
-        btnLuz = botonArriba("☀\nLuz") {
-            filaLuz.visibility = if (filaLuz.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-        }
-        val btnAjustes = botonArriba("⚙\nAjustes") { startActivity(Intent(this, AjustesActivity::class.java)) }
-        for (b in listOf(btnFlash, btnTimer, btnRejilla, btnLuz, btnAjustes)) {
-            arriba.addView(b, LinearLayout.LayoutParams(0, -2, 1f))
-        }
-        raiz.addView(arriba, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
-
-        // Zona de abajo
-        val abajo = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0x99000000.toInt())
-            setPadding(dp(12), dp(8), dp(12), dp(18))
-        }
-
+        // Barra de luz (exposición)
         filaLuz = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = View.GONE
+            setPadding(dp(16), dp(4), dp(16), 0)
         }
         barraLuz = SeekBar(this)
         txtLuz = texto("0", 18f, TEXTO, true)
         filaLuz.addView(texto("☀ Luz", 18f, TEXTO, true))
         filaLuz.addView(barraLuz, LinearLayout.LayoutParams(0, dp(48), 1f))
         filaLuz.addView(txtLuz, LinearLayout.LayoutParams(dp(56), -2))
-        abajo.addView(filaLuz)
 
-        val modos = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        txtFoto = texto("FOTO", 20f, VERDE, true).apply { setPadding(dp(22), dp(8), dp(22), dp(8)); setOnClickListener { ponerModo(false) } }
-        txtNoche = texto("🌙 NOCHE", 20f, GRIS, true).apply { setPadding(dp(22), dp(8), dp(22), dp(8)); setOnClickListener { ponerModo(true) } }
-        modos.addView(txtFoto); modos.addView(txtNoche)
-        abajo.addView(modos)
+        // Modos
+        txtFoto = chip("📷 Foto") { ponerModo(false) }
+        txtNoche = chip("🌙 Noche") { ponerModo(true) }
+        val modos = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            setPadding(0, dp(10), 0, dp(4))
+            addView(txtFoto, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(10) })
+            addView(txtNoche)
+        }
 
+        // Miniatura · obturador · escanear
         val controles = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(6), 0, dp(6))
+            setPadding(dp(22), dp(6), dp(22), dp(2))
         }
         miniatura = ImageView(this).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
-            background = fondoRedondo(PANEL, dp(12).toFloat(), dp(2), Color.WHITE)
+            background = fondoRedondo(SEL, dp(12).toFloat())
             clipToOutline = true
-            setOnClickListener { startActivity(Intent(this@MainActivity, GaleriaActivity::class.java)) }
+            setOnClickListener { irA(2) }
         }
-        obturador = View(this).apply { background = circulo(Color.WHITE, dp(6), 0xFFBBBBBB.toInt()) }
-        val girar = texto("🔄", 30f).apply {
+        obturador = View(this).apply { background = circulo(Color.WHITE, dp(7), AZUL); elevation = dp(3).toFloat() }
+        val escanear = LinearLayout(this).apply {
             gravity = Gravity.CENTER
-            background = circulo(PANEL)
-            setOnClickListener { if (!ocupado) { trasera = !trasera; iniciarCamara() } }
+            background = circulo(SEL)
+            addView(icono(R.drawable.ic_documento, AZUL, 32))
+            setOnClickListener { irA(1) }
         }
-        controles.addView(miniatura, LinearLayout.LayoutParams(dp(68), dp(68)))
+        controles.addView(miniatura, LinearLayout.LayoutParams(dp(66), dp(66)))
         controles.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        controles.addView(obturador, LinearLayout.LayoutParams(dp(92), dp(92)))
+        controles.addView(obturador, LinearLayout.LayoutParams(dp(90), dp(90)))
         controles.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        controles.addView(girar, LinearLayout.LayoutParams(dp(68), dp(68)))
-        abajo.addView(controles)
+        controles.addView(escanear, LinearLayout.LayoutParams(dp(66), dp(66)))
 
-        ayuda = texto("", 16f, GRIS).apply { gravity = Gravity.CENTER }
-        abajo.addView(ayuda)
-        raiz.addView(abajo, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
+        ayuda = texto("", 16f, GRIS).apply { gravity = Gravity.CENTER; setPadding(dp(10), dp(4), dp(10), dp(8)) }
 
-        setContentView(raiz)
+        val cuerpo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(filaChips(listOf(btnFlash, btnTimer, btnRejilla, btnLuz)))
+            addView(zona, LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(dp(12), dp(4), dp(12), 0) })
+            addView(filaLuz)
+            addView(modos)
+            addView(controles)
+            addView(ayuda)
+        }
+        armar("Cámara JAT", cuerpo, fab(R.drawable.ic_girar) { if (!ocupado) { trasera = !trasera; iniciarCamara() } })
+        ponerChipFlash(); ponerChipTimer(); pintarChip(btnLuz, false)
+        pintarChip(txtFoto, true); pintarChip(txtNoche, false)
 
         // Obturador: tocar = foto; mantener = ráfaga
         obturador.setOnTouchListener { v, e ->
@@ -305,7 +313,7 @@ class MainActivity : ComponentActivity() {
                 val nuevo = z * d.scaleFactor
                 c.cameraControl.setZoomRatio(nuevo)
                 val max = c.cameraInfo.zoomState.value?.maxZoomRatio ?: nuevo
-                mostrarAviso(String.format(Locale.US, "%.1fx", nuevo.coerceIn(1f, max)), 700)
+                mostrarAviso(String.format(Locale.US, "%.1fx", nuevo.coerceIn(1f, maxOf(1f, max))), 700)
                 return true
             }
         })
@@ -338,8 +346,8 @@ class MainActivity : ComponentActivity() {
     private fun ponerModo(noche: Boolean) {
         if (ocupado) return
         modoNoche = noche
-        txtFoto.setTextColor(if (noche) GRIS else VERDE)
-        txtNoche.setTextColor(if (noche) VERDE else GRIS)
+        pintarChip(txtFoto, !noche)
+        pintarChip(txtNoche, noche)
         ayuda.text = textoAyuda()
         captura?.flashMode = if (noche) ImageCapture.FLASH_MODE_OFF else flash
     }
@@ -350,15 +358,13 @@ class MainActivity : ComponentActivity() {
             ImageCapture.FLASH_MODE_AUTO -> ImageCapture.FLASH_MODE_ON
             else -> ImageCapture.FLASH_MODE_OFF
         }
-        btnFlash.text = "⚡\n" + when (flash) {
-            ImageCapture.FLASH_MODE_AUTO -> "Auto"; ImageCapture.FLASH_MODE_ON -> "Sí"; else -> "No"
-        }
+        ponerChipFlash()
         if (!modoNoche) captura?.flashMode = flash
     }
 
     private fun cambiarTemporizador() {
         temporizador = when (temporizador) { 0 -> 3; 3 -> 10; else -> 0 }
-        btnTimer.text = "⏱\n" + if (temporizador == 0) "No" else "${temporizador}s"
+        ponerChipTimer()
     }
 
     private val ocultar = Runnable { aviso.visibility = View.GONE }
@@ -445,9 +451,10 @@ class MainActivity : ComponentActivity() {
         val c = camara ?: return
         val estado = c.cameraInfo.exposureState
         if (!estado.isExposureCompensationSupported) {
-            btnLuz.visibility = View.INVISIBLE; filaLuz.visibility = View.GONE; return
+            btnLuz.visibility = View.GONE; filaLuz.visibility = View.GONE; return
         }
         btnLuz.visibility = View.VISIBLE
+        btnLuz.isEnabled = true
         val r = estado.exposureCompensationRange
         barraLuz.max = r.upper - r.lower
         barraLuz.progress = estado.exposureCompensationIndex - r.lower
@@ -495,7 +502,7 @@ class MainActivity : ComponentActivity() {
         rafagaId = hora(); pedidas = 0; enVuelo = 0; guardadas = 0; errores = 0
         inicioRafaga = SystemClock.elapsedRealtime()
         cap.flashMode = ImageCapture.FLASH_MODE_OFF
-        obturador.background = circulo(0xFFFF3B30.toInt(), dp(6), Color.WHITE)
+        obturador.background = circulo(ROJO, dp(7), AZUL)
         obturador.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         mostrarAviso("RÁFAGA\n0")
         pedirSiguiente(); pedirSiguiente()
@@ -537,7 +544,7 @@ class MainActivity : ComponentActivity() {
         if (!rafagaActiva) return
         rafagaActiva = false
         captura?.flashMode = flash
-        obturador.background = circulo(Color.WHITE, dp(6), 0xFFBBBBBB.toInt())
+        obturador.background = circulo(Color.WHITE, dp(7), AZUL)
         val seg = (SystemClock.elapsedRealtime() - inicioRafaga) / 1000.0
         val porSeg = if (seg > 0) guardadas / seg else 0.0
         ocupado = false
@@ -545,7 +552,7 @@ class MainActivity : ComponentActivity() {
         mostrarAviso(String.format(Locale.US, "%d fotos\n%.1f por segundo", guardadas, porSeg), 1500)
         val prefijo = "JAT_RAFAGA_${rafagaId}_"
         manejador.postDelayed({
-            startActivity(Intent(this, GaleriaActivity::class.java).putExtra("rafaga", prefijo))
+            startActivity(Intent(this, RafagaActivity::class.java).putExtra("rafaga", prefijo))
         }, 900)
     }
 

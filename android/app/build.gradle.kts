@@ -53,6 +53,8 @@ dependencies {
     implementation("androidx.core:core:1.13.1")
     implementation("androidx.activity:activity:1.9.3")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
+    // Escáner de documentos de Google (detecta bordes y endereza la hoja)
+    implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
     val camerax = "1.4.1"
     implementation("androidx.camera:camera-core:$camerax")
     implementation("androidx.camera:camera-camera2:$camerax")

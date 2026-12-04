@@ -12,7 +12,7 @@ import android.provider.MediaStore
 import androidx.camera.core.ImageCapture
 import androidx.exifinterface.media.ExifInterface
 
-data class Foto(val uri: Uri, val nombre: String, val fecha: Long)
+data class Foto(val uri: Uri, val nombre: String, val fecha: Long, val ruta: String = "")
 
 /**
  * Las fotos se guardan en la galería del celular, en Imágenes/JATCamara.
@@ -22,17 +22,19 @@ object Fotos {
     const val CARPETA = "Pictures/JATCamara/"
     private val COLECCION: Uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
 
-    private fun valores(nombre: String) = ContentValues().apply {
+    const val CARPETA_ESCANEOS = "Pictures/JATCamara/Escaneos/"
+
+    private fun valores(nombre: String, carpeta: String = CARPETA) = ContentValues().apply {
         put(MediaStore.Images.Media.DISPLAY_NAME, "$nombre.jpg")
         put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-        put(MediaStore.Images.Media.RELATIVE_PATH, CARPETA)
+        put(MediaStore.Images.Media.RELATIVE_PATH, carpeta)
     }
 
     fun opcionesSalida(c: Context, nombre: String): ImageCapture.OutputFileOptions =
         ImageCapture.OutputFileOptions.Builder(c.contentResolver, COLECCION, valores(nombre)).build()
 
-    fun guardarBitmap(c: Context, bmp: Bitmap, nombre: String, calidad: Int = 95): Uri? {
-        val v = valores(nombre).apply { put(MediaStore.Images.Media.IS_PENDING, 1) }
+    fun guardarBitmap(c: Context, bmp: Bitmap, nombre: String, calidad: Int = 95, carpeta: String = CARPETA): Uri? {
+        val v = valores(nombre, carpeta).apply { put(MediaStore.Images.Media.IS_PENDING, 1) }
         val uri = c.contentResolver.insert(COLECCION, v) ?: return null
         return try {
             c.contentResolver.openOutputStream(uri)?.use { bmp.compress(Bitmap.CompressFormat.JPEG, calidad, it) }
@@ -45,15 +47,16 @@ object Fotos {
     }
 
     /** Lista las fotos de la carpeta JATCamara. Con [prefijo] solo las de una ráfaga. */
-    fun listar(c: Context, prefijo: String? = null): List<Foto> {
+    fun listar(c: Context, prefijo: String? = null, carpeta: String = CARPETA): List<Foto> {
         val lista = ArrayList<Foto>()
         val cols = arrayOf(
             MediaStore.Images.Media._ID,
             MediaStore.Images.Media.DISPLAY_NAME,
-            MediaStore.Images.Media.DATE_ADDED
+            MediaStore.Images.Media.DATE_ADDED,
+            MediaStore.Images.Media.RELATIVE_PATH
         )
         val sel = StringBuilder("${MediaStore.Images.Media.RELATIVE_PATH} LIKE ?")
-        val args = arrayListOf("$CARPETA%")
+        val args = arrayListOf("$carpeta%")
         if (prefijo != null) {
             sel.append(" AND ${MediaStore.Images.Media.DISPLAY_NAME} LIKE ?")
             args.add("$prefijo%")
@@ -65,9 +68,10 @@ object Fotos {
                 val iId = cur.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
                 val iNom = cur.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
                 val iFec = cur.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_ADDED)
+                val iRut = cur.getColumnIndexOrThrow(MediaStore.Images.Media.RELATIVE_PATH)
                 while (cur.moveToNext()) {
                     val uri = ContentUris.withAppendedId(COLECCION, cur.getLong(iId))
-                    lista.add(Foto(uri, cur.getString(iNom) ?: "", cur.getLong(iFec)))
+                    lista.add(Foto(uri, cur.getString(iNom) ?: "", cur.getLong(iFec), cur.getString(iRut) ?: ""))
                 }
             }
         } catch (_: Exception) {}

@@ -1,13 +1,10 @@
 package ec.jat.camara
 
-import android.Manifest
 import android.app.AlertDialog
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.util.LruCache
 import android.util.Size
@@ -22,19 +19,14 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import java.util.concurrent.Executors
 
-/**
- * Galería de Cámara JAT. Con el extra "rafaga" muestra solo esa ráfaga,
- * marca con ⭐ la foto más nítida y deja borrar las demás.
- */
-class GaleriaActivity : ComponentActivity() {
+/** Revisar una ráfaga: ⭐ la más nítida, quedarse con la mejor o borrar las marcadas. */
+class RafagaActivity : Pantalla() {
 
-    private var prefijo: String? = null
+    private var prefijo = ""
     private var fotos: List<Foto> = emptyList()
     private val marcadas = HashSet<Uri>()
     private val puntajes = HashMap<Uri, Double>()
@@ -43,70 +35,51 @@ class GaleriaActivity : ComponentActivity() {
 
     private lateinit var titulo: TextView
     private lateinit var info: TextView
-    private lateinit var grilla: GridView
     private lateinit var adaptador: Adaptador
-    private lateinit var barraRafaga: LinearLayout
 
     private val cache = object : LruCache<Uri, Bitmap>(24 * 1024 * 1024) {
-        override fun sizeOf(k: Uri, v: Bitmap) = v.byteCount
+        override fun sizeOf(key: Uri, value: Bitmap) = value.byteCount
     }
     private val hilos = Executors.newFixedThreadPool(3)
     private val hiloNitidez = Executors.newSingleThreadExecutor()
 
-    private val pedirPermiso = registerForActivityResult(ActivityResultContracts.RequestPermission()) { recargar() }
     private val confirmarBorrado = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
         marcadas.clear(); recargar()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = FONDO
-        window.navigationBarColor = FONDO
-        prefijo = intent.getStringExtra("rafaga")
+        prefijo = intent.getStringExtra("rafaga") ?: ""
 
-        val raiz = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundColor(FONDO)
-            setPadding(dp(10), dp(34), dp(10), dp(10))
-        }
-        val arriba = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        arriba.addView(boton("◀ Volver") { finish() })
-        titulo = texto("", 24f, TEXTO, true).apply { setPadding(dp(12), 0, 0, 0) }
-        arriba.addView(titulo)
-        raiz.addView(arriba)
-
-        info = texto("", 16f, GRIS).apply { setPadding(dp(4), dp(8), dp(4), dp(8)) }
-        raiz.addView(info)
-
-        grilla = GridView(this).apply {
-            numColumns = if (prefijo != null) 2 else 3
-            horizontalSpacing = dp(6); verticalSpacing = dp(6)
+        info = texto("", 17f, GRIS).apply { setPadding(dp(16), dp(10), dp(16), dp(8)) }
+        val grilla = GridView(this).apply {
+            numColumns = 2
+            horizontalSpacing = dp(8); verticalSpacing = dp(8)
             stretchMode = GridView.STRETCH_COLUMN_WIDTH
+            setPadding(dp(10), 0, dp(10), 0)
+            clipToPadding = false
         }
         adaptador = Adaptador()
         grilla.adapter = adaptador
         grilla.setOnItemClickListener { _, _, pos, _ ->
             startActivity(Intent(this, VisorActivity::class.java)
-                .putExtra("prefijo", prefijo).putExtra("indice", pos))
+                .putExtra("prefijo", prefijo).putExtra("uri", fotos[pos].uri.toString()))
         }
-        raiz.addView(grilla, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        barraRafaga = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, 0) }
-        barraRafaga.addView(boton("⭐ Quedarme solo con la mejor", VERDE, Color.BLACK) { quedarseConMejor() },
-            LinearLayout.LayoutParams(-1, -2))
-        val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
-        fila.addView(boton("🗑 Borrar marcadas") { borrarMarcadas() }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+        val abajo = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(10), dp(12), dp(14)) }
+        abajo.addView(boton("⭐ Quedarme solo con la mejor", true) { quedarseConMejor() }, LinearLayout.LayoutParams(-1, -2))
+        val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(10), 0, 0) }
+        fila.addView(boton("🗑 Borrar marcadas") { borrarMarcadas() }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(10) })
         fila.addView(boton("✓ Guardar todas") { finish() }, LinearLayout.LayoutParams(0, -2, 1f))
-        barraRafaga.addView(fila)
-        barraRafaga.visibility = if (prefijo != null) View.VISIBLE else View.GONE
-        raiz.addView(barraRafaga)
+        abajo.addView(fila)
 
-        setContentView(raiz)
-
-        // Para ver también fotos de antes de reinstalar la app
-        val permiso = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE
-        if (prefijo == null && ContextCompat.checkSelfPermission(this, permiso) != PackageManager.PERMISSION_GRANTED) {
-            pedirPermiso.launch(permiso)
+        val cuerpo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(info)
+            addView(grilla, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(abajo)
         }
+        titulo = armar("Ráfaga", cuerpo)
     }
 
     override fun onResume() {
@@ -124,29 +97,24 @@ class GaleriaActivity : ComponentActivity() {
             val lista = Fotos.listar(this, prefijo)
             runOnUiThread {
                 fotos = lista
+                if (fotos.isEmpty()) { finish(); return@runOnUiThread }
                 marcadas.retainAll(lista.map { it.uri }.toSet())
                 adaptador.notifyDataSetChanged()
                 actualizarTextos()
-                if (prefijo != null) analizarNitidez()
+                analizarNitidez()
             }
         }.start()
     }
 
     private fun actualizarTextos() {
-        if (prefijo == null) {
-            titulo.text = "Mis fotos"
-            info.text = if (fotos.isEmpty()) "Todavía no hay fotos." else "${fotos.size} fotos · carpeta Imágenes/JATCamara"
-        } else {
-            titulo.text = "Ráfaga · ${fotos.size} fotos"
-            val faltan = fotos.count { !puntajes.containsKey(it.uri) }
-            info.text = if (faltan > 0) "Buscando la foto más nítida… ${fotos.size - faltan} / ${fotos.size}"
-            else "⭐ = la más nítida (menos movida). Toca ☐ para marcar las que quieras borrar."
-        }
+        titulo.text = "Ráfaga · ${fotos.size} fotos"
+        val listas = fotos.count { puntajes.containsKey(it.uri) }
+        info.text = if (listas < fotos.size) "Buscando la foto más nítida… $listas / ${fotos.size}"
+        else "⭐ = la más nítida (menos movida). Toca ☐ para marcar las que quieras borrar."
     }
 
     private fun analizarNitidez() {
-        val pendientes = fotos.filter { !puntajes.containsKey(it.uri) && enCola.add(it.uri) }
-        for (f in pendientes) {
+        for (f in fotos.filter { !puntajes.containsKey(it.uri) && enCola.add(it.uri) }) {
             hiloNitidez.execute {
                 val bmp = Fotos.cargar(this, f.uri, 640)
                 val p = if (bmp != null) Nitidez.puntaje(bmp).also { bmp.recycle() } else 0.0
@@ -162,7 +130,7 @@ class GaleriaActivity : ComponentActivity() {
 
     private fun quedarseConMejor() {
         val m = mejor
-        if (m == null || puntajes.size < fotos.size) {
+        if (m == null || fotos.any { !puntajes.containsKey(it.uri) }) {
             Toast.makeText(this, "Espera, todavía estoy revisando las fotos…", Toast.LENGTH_SHORT).show(); return
         }
         val otras = fotos.map { it.uri }.filter { it != m }
@@ -191,11 +159,8 @@ class GaleriaActivity : ComponentActivity() {
             val pendientes = Fotos.borrar(this, lista)
             runOnUiThread {
                 val pedido = if (pendientes.isNotEmpty()) Fotos.pedidoBorrar(this, pendientes) else null
-                if (pedido != null) {
-                    confirmarBorrado.launch(IntentSenderRequest.Builder(pedido.intentSender).build())
-                } else {
-                    marcadas.clear(); recargar()
-                }
+                if (pedido != null) confirmarBorrado.launch(IntentSenderRequest.Builder(pedido.intentSender).build())
+                else { marcadas.clear(); recargar() }
             }
         }.start()
     }
@@ -225,34 +190,29 @@ class GaleriaActivity : ComponentActivity() {
                     }
                 }
             }
-
-            estrella.visibility = if (prefijo != null && f.uri == mejor) View.VISIBLE else View.GONE
-            if (prefijo != null) {
-                marca.visibility = View.VISIBLE
-                marca.text = if (marcadas.contains(f.uri)) "☑" else "☐"
-                marca.setOnClickListener {
-                    if (!marcadas.add(f.uri)) marcadas.remove(f.uri)
-                    marca.text = if (marcadas.contains(f.uri)) "☑" else "☐"
-                }
-            } else marca.visibility = View.GONE
+            estrella.visibility = if (f.uri == mejor) View.VISIBLE else View.GONE
+            val sel = marcadas.contains(f.uri)
+            marca.text = if (sel) "☑" else "☐"
+            marca.background = fondoRedondo(if (sel) AZUL else 0xCCFFFFFF.toInt(), dp(10).toFloat())
+            marca.setTextColor(if (sel) Color.WHITE else TEXTO)
+            marca.setOnClickListener {
+                if (!marcadas.add(f.uri)) marcadas.remove(f.uri)
+                notifyDataSetChanged()
+            }
             return celda
         }
 
-        private fun crearCelda(): FrameLayout {
-            val lado = if (prefijo != null) dp(170) else dp(115)
-            return FrameLayout(this@GaleriaActivity).apply {
-                layoutParams = AbsListView.LayoutParams(-1, lado)
-                setBackgroundColor(PANEL)
-                addView(ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }, FrameLayout.LayoutParams(-1, -1))
-                addView(texto("⭐ MEJOR", 16f, Color.BLACK, true).apply {
-                    background = fondoRedondo(0xFFFFD60A.toInt(), dp(10).toFloat())
-                    setPadding(dp(8), dp(4), dp(8), dp(4))
-                }, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(6), 0, 0, dp(6)) })
-                addView(texto("☐", 30f, Color.WHITE, true).apply {
-                    gravity = Gravity.CENTER
-                    background = fondoRedondo(0x99000000.toInt(), dp(10).toFloat())
-                }, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(4), dp(4), 0) })
-            }
+        private fun crearCelda(): FrameLayout = FrameLayout(this@RafagaActivity).apply {
+            layoutParams = AbsListView.LayoutParams(-1, dp(190))
+            background = fondoRedondo(SEL, dp(14).toFloat())
+            clipToOutline = true
+            addView(ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }, FrameLayout.LayoutParams(-1, -1))
+            addView(texto("⭐ MEJOR", 16f, Color.WHITE, true).apply {
+                background = fondoRedondo(AZUL, dp(12).toFloat())
+                setPadding(dp(10), dp(5), dp(10), dp(5))
+            }, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(8), 0, 0, dp(8)) })
+            addView(texto("☐", 28f, TEXTO, true).apply { gravity = Gravity.CENTER },
+                FrameLayout.LayoutParams(dp(52), dp(52), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(6), dp(6), 0) })
         }
     }
 }

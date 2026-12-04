@@ -20,7 +20,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="Cámara JAT"
         android:hardwareAccelerated="true"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/Tema">
 
         <activity
             android:name=".MainActivity"
@@ -31,10 +31,23 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/atajos" />
         </activity>
-        <activity android:name=".GaleriaActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity
+            android:name=".EscanerActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="ec.jat.camara.ESCANEAR" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".FotosActivity" android:exported="false" android:launchMode="singleTask" android:screenOrientation="portrait" />
+        <activity android:name=".AjustesActivity" android:exported="false" android:launchMode="singleTask" android:screenOrientation="portrait" />
+        <activity android:name=".RafagaActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".VisorActivity" android:exported="false" android:screenOrientation="portrait" />
-        <activity android:name=".AjustesActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".PdfActivity" android:exported="false" android:screenOrientation="portrait" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
