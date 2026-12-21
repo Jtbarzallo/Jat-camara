@@ -38,3 +38,7 @@
 - Se le mostraron 3 opciones (A igual a su idea, B con ola JanOceans, C azul del reproductor) y 3 ideas extra. Eligió B, el punto 1 (nombre "JAT Cámara") y el punto 3 (ícono del acceso directo). No eligió el ícono temático.
 - Se dibujó desde cero (no se copió la imagen): vector adaptativo con degradados (fondo #159098→#0E6A70, aro plateado, vidrio azul radial, ola #7FE0BE). Vista previa revisada en PC antes de subir.
 - Respaldo: sin cambios.
+
+## 20 dic 2026 — 🔴 Ícono nuevo: sello de cera
+- Ícono cambiado al sello de cera de JAT (dibujado por código, liviano): cera gruesa con relieve, brillo y burbujas; símbolo de la app en metal cromado. Colores por tipo: rojo = música, verde oscuro = estudio, azul = trabajo, negro = herramientas.
+- Archivos: res/drawable/jat_sello_bg.xml, jat_sello_fg.xml, mipmap-anydpi-v26/jat_sello.xml y PNG por densidad (si es Android); .ico / favicon / sello.png según el programa. Los íconos viejos quedan sin usar.
