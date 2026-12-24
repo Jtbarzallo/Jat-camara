@@ -1,5 +1,8 @@
 # Bitácora — Cámara JAT
 
+> 📌 **Regla fija de Jorge (24 dic 2026), para todas las aplicaciones:** estar siempre a la vanguardia.
+> En cada cambio: hacer lluvia de ideas, buscar mejoras en cualquier aspecto (no solo las que pide Jorge), avisarle y proponerle innovaciones. Lo propuesto se anota en la lista de mejoras y lo hecho, aquí.
+
 ## 2026-12-03 · v1.0
 - Jorge preguntó por apps de iPhone que mejoran la foto y pidió una propia para su Redmi Note 11, con función de ráfaga y con actualizaciones como sus otras apps. Repositorio: Jat-camara.
 - App nativa Android (Kotlin + CameraX). Misma llave jat.keystore y mismo sistema de actualización que JAT Drive (Releases de GitHub).
