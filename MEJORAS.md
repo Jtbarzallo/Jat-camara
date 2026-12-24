@@ -52,3 +52,6 @@
 - [ ] Probar en el celular real la velocidad de la caricatura con IA (en PC tarda ~0,3 s por pedazo; una foto usa ~6 pedazos).
 - [ ] Caricatura exagerada (cabeza grande): necesitaría servicio pagado en internet; no hecho.
 - Descartado (dic 2026): caricatura estilo dibujo animado con Gemini (pago ~$0,039 por foto). Jorge decidió no usarlo.
+
+## En fila (aprobado por Jorge, 24 dic 2026; va después de Inglés JAT)
+- [ ] 🧾 El escáner lee el texto de una factura o documento y permite copiarlo, sin internet.
